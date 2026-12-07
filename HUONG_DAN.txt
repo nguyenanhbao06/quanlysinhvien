@@ -1,0 +1,96 @@
+QUẢN LÝ SINH VIÊN VÀ MÔN HỌC THEO HỌC KỲ
+
+1. CHẠY ỨNG DỤNG
+Yêu cầu: JDK 21, Maven, MySQL và cơ sở dữ liệu quan_ly_sinh_vien.
+Mở thư mục dự án trong VS Code. Điền mật khẩu MySQL vào DB_PASSWORD trong .env.
+.env đọc từ thư mục đang chạy, biến môi trường hệ điều hành được ưu tiên.
+Giữ mật khẩu có # hoặc = nguyên văn; dùng dấu nháy khi cần giữ khoảng trắng đầu/cuối.
+Không thêm ghi chú cùng dòng mật khẩu. .env đã được bỏ qua trong Git và không đóng gói vào JAR.
+
+Biên dịch và chạy: mvn javafx:run
+Hoặc F5 chọn Chạy ứng dụng quản lý sinh viên, hoặc chạy hàm main trong Launcher.java.
+
+2. TÀI KHOẢN VÀ PHÂN QUYỀN
+Chỉ có đăng nhập, không có màn hình đăng ký.
+Quản trị viên: xem và quản lý lớp, sinh viên, môn, học kỳ, kế hoạch, tài khoản; xuất CSV.
+Người dùng: chỉ xem môn học của sinh viên được liên kết với tài khoản, lọc theo học kỳ,
+tìm mã/tên môn, xem tín chỉ; không thêm/sửa/xóa, không xuất tệp, không xem người khác.
+Cả hai vai trò đều có Đăng xuất ở cuối thanh điều hướng.
+Tab Hồ sơ nằm ngay trên Đăng xuất, thay cho ô hiển thị trạng thái tài khoản.
+Hồ sơ hiển thị thông tin tài khoản và sinh viên liên kết của chính người đang đăng nhập;
+không có bộ chọn xem hồ sơ người khác, không hiện mật khẩu hoặc nhãn vai trò.
+Mật khẩu ứng dụng khác mật khẩu MySQL trong .env, lưu dạng băm PBKDF2 với salt riêng.
+
+DỮ LIỆU CŨ: lần nâng cấp đầu, tài khoản được tạo đầu tiên thành quản trị viên.
+Mật khẩu cũ được giữ nguyên. Các tài khoản còn lại trở thành người dùng chưa liên kết,
+chưa xem được môn cho đến khi quản trị viên chọn hồ sơ sinh viên cho tài khoản đó.
+Vai trò và liên kết được kiểm tra lại từ CSDL cho mỗi yêu cầu dữ liệu.
+
+CƠ SỞ DỮ LIỆU MỚI, CHƯA CÓ TÀI KHOẢN: điền trong .env:
+APP_ADMIN_USERNAME=quantri
+APP_ADMIN_NAME=Quản trị viên
+APP_ADMIN_PASSWORD=
+Đặt mật khẩu riêng ít nhất 8 ký tự sau dấu =. Đăng nhập bằng thông tin này để tạo
+quản trị viên đầu tiên. Các biến trên không thay đổi tài khoản đã có; có thể xóa
+mật khẩu khởi tạo khỏi .env sau lần khởi tạo đầu tiên thành công.
+Không có mật khẩu quản trị mặc định trong mã nguồn.
+
+3. CẤP TÀI KHOẢN NGƯỜI DÙNG
+Đăng nhập bằng quản trị viên. Tạo lớp, sinh viên, môn, học kỳ và kế hoạch trước.
+Vào Tài khoản -> Cấp tài khoản -> điền tên đăng nhập, họ tên, mật khẩu và xác nhận.
+Tài khoản mới luôn là Người dùng. Chọn đúng sinh viên ở ô Sinh viên rồi Lưu tài khoản.
+Biểu mẫu không có lựa chọn vai trò; không được tạo thêm quản trị viên hoặc nâng quyền qua chức năng này.
+Tên đăng nhập từ 3–30 ký tự: chữ không dấu, số, chấm hoặc gạch dưới.
+Mật khẩu từ 8–128 ký tự. Khi sửa, để trống cả hai ô mật khẩu nếu muốn giữ mật khẩu cũ.
+Quản trị viên có thể đổi sinh viên liên kết hoặc đặt lại mật khẩu từ Sửa tài khoản.
+Không thể xóa hoặc hạ quyền tài khoản quản trị đang đăng nhập.
+Muốn xóa hồ sơ sinh viên đang có tài khoản, hãy đổi liên kết hoặc xóa tài khoản trước.
+
+4. NGHIỆP VỤ VÀ XUẤT DỮ LIỆU
+Thứ tự: Lớp -> Sinh viên -> Môn học/Học kỳ -> Kế hoạch học tập.
+Ngày nhập theo ngày/tháng/năm. Tín chỉ là số nguyên dương, năm học gồm hai năm liên tiếp.
+Không trùng sinh viên + môn + học kỳ. Xóa dữ liệu đang được tham chiếu sẽ bị chặn.
+Quản trị viên chọn danh mục, tìm/lọc rồi bấm Xuất CSV để lưu các dòng đang hiển thị.
+CSV gồm đầy đủ trường của danh mục (kể cả trường không hiện trên bảng thu gọn),
+dùng UTF-8 có BOM, dấu phẩy ngăn cột và dấu nháy kép bảo vệ nội dung.
+Người dùng chỉ có màn hình Môn học của tôi; học kỳ chỉ lấy từ những môn đã được phân.
+
+5. DỮ LIỆU MẪU TÙY CHỌN
+Sau khi mở ứng dụng một lần để tạo bảng, mở terminal:
+mysql --default-character-set=utf8mb4 -h localhost -P 3306 -u root -p
+Trong mysql> chạy:
+SOURCE D:/Java/quanlysinhvienjava/database/seed.sql;
+Sau đó bấm Làm mới. Script thêm 2 lớp, 5 sinh viên, 4 môn, 2 học kỳ, 20 kế hoạch
+nếu chưa có; không ghi đè thông tin đã chỉnh sửa. Không tạo tài khoản/mật khẩu mẫu.
+Quản trị viên cấp tài khoản và chọn DEMO-SV001 để thử vai trò người dùng.
+Sinh viên mẫu có 6 tín chỉ học kỳ 1, 7 tín chỉ học kỳ 2 năm học 2026–2027.
+
+6. CẤU TRÚC
+src/main/java/vn/edu/qlsv/: mã Java, model, service, DAO, controller, tiện ích.
+SchoolAccessService kiểm tra quyền; SchoolRepository truy vấn môn theo tài khoản.
+AuthService/AuthRepository quản lý tài khoản; AccountMigration nâng cấp bảng cũ.
+src/main/resources/vn/edu/qlsv/auth.fxml: màn hình đăng nhập với ảnh trường chìm vào nền.
+src/main/resources/vn/edu/qlsv/css/app.css: bảng màu xanh tím/xanh nhạt/cam đào/hồng/tím.
+src/main/resources/vn/edu/qlsv/images/: biểu trưng, ảnh tòa nhà và sân trường.
+src/main/resources/database/schema.sql: schema gốc, ứng dụng tạo bảng còn thiếu.
+database/schema.sql: bản sao để đọc/chạy thủ công. Cập nhật đồng thời khi thay đổi schema.
+Ứng dụng tự nâng cấp cột vai_tro, sinh_vien_id và khóa ngoại của bảng tai_khoan cũ.
+
+7. KIỂM THỬ VÀ ĐÓNG GÓI
+mvn test: kiểm thử nghiệp vụ, nâng cấp CSDL, phân quyền, CSV và DAO trên H2.
+mvn -Dqlsv.uiTests=true test: thêm kiểm tra giao diện, cần môi trường đồ họa Windows.
+Các ảnh xem trước (dữ liệu giả) nằm tại target/ui-preview/.
+mvn package: tạo JAR cùng thư viện trong target/lib/.
+run-app.cmd: chạy bản đã đóng gói. Khi chuyển máy, mang tệp này, thư mục target
+chứa JAR + lib, và tự cấu hình .env riêng trên máy đó; cần Java 21+ và MySQL.
+
+8. TÀI LIỆU ĐỒ ÁN
+docs/PHAN_TICH_THIET_KE.txt, docs/BAO_CAO_KHUNG.txt, docs/KIEM_THU_VA_DEMO.txt.
+docs/so-do/: ERD và sơ đồ lớp.
+docs/phan-cong-cong-viec.xlsx: mẫu phân công; điền tên, ngày, tiến độ và kết quả thực tế.
+
+9. LỖI THƯỜNG GẶP
+Không kết nối CSDL: kiểm tra MySQL đã chạy, DB_HOST/PORT/NAME/USER/PASSWORD trong .env.
+Đăng nhập sai: dùng tài khoản ứng dụng được cấp, không dùng tài khoản MySQL.
+Người dùng chưa thấy môn: quản trị viên kiểm tra liên kết sinh viên và kế hoạch theo học kỳ.
+Tài khoản không đủ quyền: đăng nhập lại sau khi quản trị viên thay đổi vai trò.

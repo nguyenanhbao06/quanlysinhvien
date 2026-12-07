@@ -1,0 +1,110 @@
+ĐỒ ÁN: QUẢN LÝ SINH VIÊN VÀ KẾ HOẠCH HỌC TẬP THEO HỌC KỲ
+
+1. MỤC TIÊU VÀ PHẠM VI
+Ứng dụng desktop cho giáo vụ quản lý lớp, sinh viên, môn học, học kỳ và các môn
+cần học của từng sinh viên. Kế hoạch là danh sách môn dự kiến, chưa phải đăng ký
+lớp học phần, thời khóa biểu hoặc kết quả thi. Chỉ có đăng nhập, không đăng ký công khai.
+Quản trị viên quản lý toàn bộ và xuất CSV; người dùng chỉ xem môn học của chính mình.
+
+2. CÔNG NGHỆ
+Java 21, JavaFX 21, Maven, JDBC, MySQL. CSS dùng bảng màu:
+#6C7EE1 xanh tím: điều hướng, nút chính, thẻ sinh viên.
+#92B9E3 xanh nhạt: thẻ lớp.
+#FFC4A4 cam đào: thẻ môn học.
+#FBA2D0 hồng: thẻ học kỳ.
+#C688EB tím: thẻ kế hoạch.
+Nền sáng, chữ tối; màu pastel dùng trên thẻ để giữ khả năng đọc.
+
+3. USE CASE
+UC01 Tài khoản: đăng nhập và đăng xuất. Quản trị viên cấp, sửa, xóa tài khoản;
+liên kết hồ sơ sinh viên cho người dùng. Tài khoản cấp mới luôn có vai trò người dùng,
+không thể tạo quản trị viên hoặc nâng quyền từ biểu mẫu cấp/sửa tài khoản.
+Cấu hình MySQL đọc từ .env (DB_HOST/PORT/NAME/USER/PASSWORD), không nhập trên GUI.
+UC02 Quản lý lớp: xem, tìm kiếm, thêm, sửa, xóa; không xóa lớp có sinh viên.
+UC03 Quản lý sinh viên: CRUD, chi tiết, tìm không dấu, lọc lớp; chọn lớp có sẵn.
+UC04 Quản lý môn: CRUD, tìm kiếm; tín chỉ là số nguyên dương.
+UC05 Quản lý học kỳ: CRUD, tìm kiếm; hai năm liên tiếp; ngày kết thúc >= bắt đầu.
+UC06 Kế hoạch: CRUD một môn của một sinh viên trong một học kỳ.
+UC07 Tra cứu: lọc sinh viên và học kỳ, xem tổng tín chỉ các dòng đang hiển thị.
+UC08 Tổng quan: số lượng 5 danh mục, 6 sinh viên mới thêm, hướng dẫn bắt đầu.
+
+4. KIẾN TRÚC HƯỚNG ĐỐI TƯỢNG
+Launcher -> Application/App -> AuthController -> WorkspaceView.
+AuthController -> EnvironmentConfig -> SchoolRepository.initialize (tạo bảng còn thiếu).
+AuthController -> AuthService -> AuthRepository -> tai_khoan.
+AuthService dùng PasswordHasher: PBKDF2-HMAC-SHA256, 600.000 vòng, salt 16 byte.
+WorkspaceView -> SchoolAccessService (kiểm tra quyền hiện hành) -> SchoolService/SchoolRepository -> MySQL.
+SchoolAccessService xác minh tài khoản hiện hành qua AuthService ở mỗi yêu cầu.
+Người dùng chỉ được SELECT môn theo liên kết tai_khoan.sinh_vien_id của chính tài khoản;
+không tải danh sách sinh viên, lớp hoặc toàn bộ kế hoạch vào giao diện rồi mới lọc.
+DatabaseConfig tạo Connection. EnvironmentConfig đọc .env UTF-8 hoặc biến môi trường OS.
+.env chứa mật khẩu MySQL cục bộ, đã gitignore và không nằm trong tài nguyên JAR.
+EntityType và Field mô tả cố định 5 loại dữ liệu; DataRow chứa dữ liệu bản ghi.
+Thiết kế dùng metadata để tái sử dụng biểu mẫu và CRUD thay vì sao chép mã cho
+từng danh mục. EntityType/Field không nhận tên bảng/cột tùy ý từ người dùng.
+DDL nằm trong src/main/resources/database/schema.sql. Giá trị SQL dùng tham số.
+JDBC dùng try-with-resources; tác vụ I/O chạy bằng Task ở luồng nền JavaFX.
+Mỗi thao tác thêm/sửa/xóa là một câu SQL nguyên tử, dùng auto-commit JDBC.
+
+5. MÔ HÌNH QUAN HỆ
+lop (1) -- (N) sinh_vien
+sinh_vien (1) -- (N) ke_hoach_hoc_tap
+mon_hoc (1) -- (N) ke_hoach_hoc_tap
+hoc_ky (1) -- (N) ke_hoach_hoc_tap
+
+lop: id BIGINT PK, ma_lop VARCHAR(30) UNIQUE, ten_lop VARCHAR(120).
+sinh_vien: id PK, ma_sinh_vien VARCHAR(30) UNIQUE, ho_ten VARCHAR(120),
+ngay_sinh DATE, gioi_tinh VARCHAR(10), email VARCHAR(160),
+so_dien_thoai VARCHAR(20), dia_chi VARCHAR(255), lop_id BIGINT FK.
+mon_hoc: id PK, ma_mon VARCHAR(30) UNIQUE, ten_mon VARCHAR(160),
+so_tin_chi INT > 0, mo_ta VARCHAR(500).
+hoc_ky: id PK, ten_hoc_ky VARCHAR(60), nam_bat_dau INT, nam_ket_thuc INT,
+ngay_bat_dau DATE, ngay_ket_thuc DATE; UNIQUE(ten_hoc_ky,nam_bat_dau,nam_ket_thuc).
+ke_hoach_hoc_tap: id PK, sinh_vien_id FK, mon_hoc_id FK, hoc_ky_id FK,
+ghi_chu VARCHAR(500); UNIQUE(sinh_vien_id,mon_hoc_id,hoc_ky_id).
+Các FK dùng RESTRICT khi xóa; không tự xóa dây chuyền thông tin học tập.
+Không lưu tổng tín chỉ để tránh lệch khi sửa tín chỉ môn học.
+
+tai_khoan: id BIGINT PK, ten_dang_nhap VARCHAR(30) UNIQUE, ho_ten VARCHAR(120),
+mat_khau_bam VARCHAR(255), vai_tro VARCHAR(10), sinh_vien_id FK NULL, ngay_tao TIMESTAMP.
+Vai trò ADMIN/USER hiển thị là Quản trị viên/Người dùng. Người dùng phải được quản trị viên
+liên kết sinh viên khi cấp tài khoản. Tên đăng nhập 3–30 ký tự a-z, số, chấm/gạch dưới.
+Mật khẩu 8–128 ký tự, xác nhận phải khớp, chỉ lưu bản băm và salt.
+Tham khảo: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+6. QUY TẮC NGHIỆP VỤ
+Trường bắt buộc không trống; mã không trùng (CSDL đối chiếu không phân biệt hoa/thường).
+Ngày sinh không ở tương lai; email và điện thoại được kiểm tra khi có nhập.
+Giới tính Nam/Nữ/Khác; các chuỗi giới hạn độ dài theo schema.
+Tín chỉ là số nguyên dương. Năm học là hai năm liên tiếp từ 1900.
+Các FK phải tồn tại. Không lặp cùng môn/sinh viên/học kỳ.
+Cùng môn ở kỳ khác được phép (kế hoạch học lại).
+Xóa cần xác nhận; xóa dữ liệu đang được tham chiếu bị chặn.
+Tìm kiếm không dấu trên dữ liệu đã tải; các bộ lọc kết hợp theo điều kiện AND.
+Khi xem nhiều sinh viên, tổng tín chỉ là tổng các dòng, không phải tín chỉ cá nhân.
+
+7. SƠ ĐỒ TRÌNH TỰ: THÊM SINH VIÊN
+Người dùng -> WorkspaceView: mở biểu mẫu, nhập thông tin, chọn lớp, bấm Lưu.
+WorkspaceView -> SchoolService: validate trường và quy tắc.
+SchoolService -> SchoolRepository: INSERT với PreparedStatement.
+SchoolRepository -> MySQL: kiểm tra UNIQUE/FK, lưu dữ liệu, trả id.
+WorkspaceView: đóng biểu mẫu sau khi lưu, tải lại danh sách.
+Nếu thất bại: giữ biểu mẫu, giải thích lỗi, cho sửa và lưu lại.
+
+8. GIỚI HẠN VÀ HƯỚNG MỞ RỘNG
+Danh sách tải toàn bộ nên phù hợp quy mô đồ án; dữ liệu lớn cần phân trang và tìm trên SQL.
+Chưa quản lý ngành/khóa/chương trình chuẩn, điều kiện tiên quyết, điểm hoặc thời khóa biểu.
+Kết nối root chỉ dành cho môi trường học tập; nên dùng user riêng ở môi trường triển khai.
+CREATE TABLE IF NOT EXISTS không nâng cấp cấu trúc bảng cũ khác schema.
+Nếu đã có bảng cùng tên từ dự án khác, nên tạo database mới thay vì xóa dữ liệu.
+Chưa có trình cài .exe hoặc JRE đi kèm. Bản JAR cần Java 21+ và MySQL riêng.
+
+9. PHÂN QUYỀN VÀ NÂNG CẤP
+Giao diện không có đăng ký. Quản trị viên tạo tài khoản từ mục Tài khoản.
+Tài khoản người dùng không có thêm/sửa/xóa, không xuất CSV, không xem hồ sơ người khác.
+Quyền được kiểm tra lại trong lớp dịch vụ, không dựa vào vai trò hoặc mã sinh viên do GUI gửi.
+Tệp CSV xuất các dòng đang lọc, đầy đủ trường của danh mục, UTF-8 có BOM, bảo vệ công thức.
+Nâng cấp bảng tài khoản cũ: thêm vai_tro/sinh_vien_id và khóa ngoại, giữ nguyên mật khẩu.
+Tài khoản cũ đầu tiên được giữ làm quản trị viên; các tài khoản khác mặc định người dùng chưa liên kết.
+Nếu bảng tài khoản trống, khởi tạo quản trị viên từ APP_ADMIN_* trong .env.
+Không tự hạ quyền hoặc xóa tài khoản quản trị đang đăng nhập.

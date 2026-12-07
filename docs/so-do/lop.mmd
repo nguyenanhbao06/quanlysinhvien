@@ -1,0 +1,94 @@
+classDiagram
+    class App {
+        -Stage stage
+        +start(Stage)
+        -showLogin()
+        -showWorkspace(DatabaseConfig, User)
+    }
+    class AuthController {
+        +setOnAuthenticated(BiConsumer)
+        -showLogin()
+        -submit()
+    }
+    class AuthService {
+        +login(String, char[]) User
+        +saveAccount(User, Long, String, String, Role, Long, char[], char[])
+        +requireAdmin(User)
+    }
+    class AuthRepository {
+        +find(String) Optional
+        +create(String, String, String)
+    }
+    class PasswordHasher {
+        +hash(char[]) String
+        +verify(char[], String) boolean
+    }
+    class EnvironmentConfig {
+        +load() DatabaseConfig
+    }
+    class SchoolAccessService {
+        +snapshot() Map
+        +save(EntityType, Long, Map)
+        +delete(EntityType, long)
+        +exportCsv(EntityType, List, Path)
+    }
+    class WorkspaceView {
+        +root() BorderPane
+        +initialize()
+        -showOverview()
+        -showEntity(EntityType)
+        -edit(EntityType, DataRow)
+        -applyFilters()
+    }
+    class SchoolService {
+        +save(EntityType, Long, Map)
+        +validate(EntityType, Map) Map
+        +errorMessage(Throwable) String
+    }
+    class SchoolRepository {
+        +initialize()
+        +findAll(EntityType) List
+        +save(EntityType, Long, Map) long
+        +delete(EntityType, long)
+        +snapshot() Map
+    }
+    class DatabaseConfig {
+        +open() Connection
+    }
+    class EntityType {
+        <<enumeration>>
+        CLASS
+        STUDENT
+        COURSE
+        SEMESTER
+        PLAN
+        +label(DataRow) String
+    }
+    class Field {
+        +String name
+        +String label
+        +Kind kind
+        +boolean required
+        +EntityType reference
+    }
+    class DataRow {
+        +long id
+        +Map values
+        +text(String) String
+    }
+    App --> AuthController
+    App --> WorkspaceView
+    AuthController --> EnvironmentConfig
+    AuthController --> AuthService
+    AuthService --> AuthRepository
+    AuthService --> PasswordHasher
+    AuthRepository --> DatabaseConfig
+    WorkspaceView --> SchoolAccessService
+    SchoolAccessService --> AuthService
+    SchoolAccessService --> SchoolRepository
+    SchoolAccessService --> SchoolService
+    SchoolService --> SchoolRepository
+    SchoolRepository --> DatabaseConfig
+    SchoolRepository --> DataRow
+    EntityType "1" *-- "many" Field
+    WorkspaceView --> EntityType

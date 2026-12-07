@@ -1,0 +1,57 @@
+KIỂM THỬ VÀ KỊCH BẢN DEMO
+
+TỰ ĐỘNG
+mvn test
+SchoolServiceTest: trường bắt buộc, tiếng Việt, ngày sinh, email, lớp, độ dài,
+tín chỉ, năm học, ngày học kỳ, tham chiếu kế hoạch và thông báo lỗi.
+SchoolRepositoryTest: CRUD, JOIN, chống mã trùng, kế hoạch trùng, bảo vệ FK,
+chuỗi chứa ký tự SQL, cùng môn ở học kỳ khác.
+DAO test chạy trên H2 MySQL mode; KHÔNG thay thế kiểm thử trên MySQL thật.
+
+THỦ CÔNG TRÊN MYSQL — ghi kết quả thực tế vào bảng Excel
+TC01: Điền .env, đăng nhập tài khoản quản trị -> mở tổng quan, tạo/nâng cấp bảng còn thiếu.
+TC02: Sai mật khẩu ứng dụng -> thông báo lỗi, có thể nhập lại.
+TC03: Tạo lớp TMP-01 -> có trong danh sách; tạo trùng -> bị từ chối.
+TC04: Thêm sinh viên có dấu vào TMP-01 -> lưu và xem chi tiết đúng.
+TC05: Tìm tên không dấu, lọc lớp -> danh sách đúng.
+TC06: Sửa email/địa chỉ -> xem chi tiết thấy thay đổi sau khi tải lại.
+TC07: Nhập ngày sinh tương lai, email sai, để trống họ tên -> bị từ chối.
+TC08: Tạo môn 3 tín chỉ; thử 0 hoặc 1.5 -> bị từ chối.
+TC09: Tạo học kỳ năm 2026–2027; thử năm 2026–2029 hoặc ngày đảo ngược -> bị từ chối.
+TC10: Thêm 2 môn 3 và 4 tín chỉ vào kế hoạch cùng sinh viên/học kỳ -> tổng 7.
+TC11: Thêm trùng môn cùng sinh viên/học kỳ -> bị từ chối, biểu mẫu còn để sửa.
+TC12: Đổi học kỳ cho một dòng kế hoạch -> xuất hiện ở bộ lọc học kỳ mới.
+TC13: Xóa môn/sinh viên/học kỳ đang có kế hoạch hoặc lớp đang có sinh viên -> bị chặn.
+TC14: Xóa kế hoạch, rồi xóa dữ liệu gốc -> thành công nếu hết tham chiếu.
+TC15: Hủy hộp xác nhận xóa -> dữ liệu giữ nguyên.
+TC16: Đóng và mở lại app, kết nối -> dữ liệu vẫn có trong MySQL.
+TC17: Ngắt MySQL rồi Làm mới -> có thông báo lỗi; khởi động lại -> thử lại được.
+TC18: Thu nhỏ cửa sổ -> điều hướng, bảng và nút vẫn sử dụng được.
+
+DEMO 5–7 PHÚT
+1. Đăng nhập quản trị viên; giới thiệu tổng quan, ảnh trường chìm và bảng màu.
+2. Tạo lớp, sinh viên, tìm theo tên không dấu; sửa thông tin.
+3. Tạo môn và học kỳ; giải thích số tín chỉ và năm học.
+4. Lập kế hoạch, lọc sinh viên/học kỳ, xem tổng tín chỉ.
+5. Thử thêm trùng và xóa dữ liệu có liên kết để chứng minh ràng buộc.
+6. Giới thiệu CSDL, phân lớp mã nguồn, báo cáo và Excel phân công.
+
+Sử dụng dữ liệu giả lập khi demo. Script seed.sql chỉ thêm khi chạy thủ công.
+
+TC19: Quản trị viên cấp tài khoản trùng tên -> bị từ chối; tài khoản cũ không đổi.
+TC20: Mật khẩu ngắn, tên rỗng, xác nhận không khớp -> không tạo tài khoản.
+TC21: Đăng xuất -> về đăng nhập; nhập đúng -> vào ứng dụng.
+TC22: Cột tai_khoan.mat_khau_bam lưu bản băm, không phải mật khẩu bản rõ.
+TC23: Sai DB_PASSWORD -> lỗi kết nối; sửa .env và thử lại, không nhập SQL password trên GUI.
+
+TC24: Màn hình đăng nhập không có nút hoặc biểu mẫu đăng ký.
+TC25: Hai người dùng liên kết hai sinh viên khác nhau -> mỗi người chỉ thấy đúng môn của mình.
+TC26: Người dùng không có nút thêm/sửa/xóa, xuất CSV hoặc mục tài khoản/danh sách sinh viên.
+TC27: Người dùng chưa liên kết -> danh sách rỗng, có thông báo liên hệ quản trị viên.
+TC28: Đổi sinh viên liên kết -> lần Làm mới tiếp theo chỉ tải môn của liên kết mới.
+TC29: Quản trị viên xuất CSV sau khi lọc -> số dòng đúng, giữ dấu tiếng Việt, nháy kép/dấu phẩy/xuống dòng.
+TC30: Nâng cấp CSDL cũ -> giữ nguyên mật khẩu và dữ liệu; tài khoản cũ đầu tiên thành quản trị.
+TC31: Gọi trực tiếp dịch vụ bằng người dùng hoặc giả vai trò trong đối tượng phiên -> bị chặn.
+TC32: Quản trị viên cấp tài khoản/đặt lại mật khẩu; người dùng đăng nhập được bằng mật khẩu mới.
+TC33: Thử xóa hoặc hạ quyền tài khoản quản trị đang đăng nhập -> bị chặn.
+TC34: Giao diện, tiêu đề cửa sổ, hộp thoại và nút đều dùng tiếng Việt.

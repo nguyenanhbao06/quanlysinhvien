@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+<?import vn.edu.qlsv.util.CampusPhoto?>
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="vn.edu.qlsv.controller.AuthController" styleClass="login-background">
+    <CampusPhoto imageName="cong_truong.jpg" opacity="0.75" maxWidth="Infinity" maxHeight="Infinity" mouseTransparent="true" accessibleText="Hình nền Đại học Điện lực"/>
+    <Region styleClass="login-wash" mouseTransparent="true"/>
+    <HBox alignment="CENTER" spacing="48">
+        <padding><Insets top="40" right="48" bottom="40" left="48"/></padding>
+        <VBox spacing="24" alignment="CENTER_LEFT" prefWidth="450" HBox.hgrow="ALWAYS">
+            <HBox spacing="14" alignment="CENTER_LEFT">
+                <StackPane styleClass="school-logo">
+                    <ImageView fitWidth="60" fitHeight="60" preserveRatio="true" accessibleText="Biểu trưng Đại học Điện lực">
+                        <image><Image url="@images/logo.jpg"/></image>
+                    </ImageView>
+                </StackPane>
+                <VBox spacing="5">
+                    <Label text="ĐẠI HỌC ĐIỆN LỰC" styleClass="school-name"/>
+                    <Label text="QUẢN LÝ SINH VIÊN" styleClass="eyebrow"/>
+                </VBox>
+            </HBox>
+            <Label text="Mỗi học kỳ,&#10;một hành trình mới." styleClass="login-heading" wrapText="true"/>
+            <Label text="Thông tin sinh viên và các môn cần học trong từng học kỳ, được kết nối trong một không gian." styleClass="login-description" wrapText="true" maxWidth="390"/>
+            <HBox spacing="10" styleClass="login-palette">
+                <Region styleClass="palette-dot, indigo"/><Region styleClass="palette-dot, blue"/>
+                <Region styleClass="palette-dot, peach"/><Region styleClass="palette-dot, pink"/>
+                <Region styleClass="palette-dot, purple"/>
+            </HBox>
+        </VBox>
+        <VBox fx:id="formPane" styleClass="login-panel" spacing="20" prefWidth="420" maxWidth="420" maxHeight="480" alignment="CENTER_LEFT">
+            <Label text="Chào mừng trở lại!" styleClass="page-title" wrapText="true"/>
+            <Label text="Đăng nhập bằng tài khoản được cấp để tiếp tục." styleClass="muted" wrapText="true"/>
+            <VBox spacing="8">
+                <Label text="Tên đăng nhập"/>
+                <TextField fx:id="usernameField" promptText="Nhập tên đăng nhập" onAction="#submit"/>
+            </VBox>
+            <VBox spacing="8">
+                <Label text="Mật khẩu"/>
+                <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu" onAction="#submit"/>
+            </VBox>
+            <Button fx:id="submitButton" text="Đăng nhập  →" onAction="#submit" styleClass="primary" maxWidth="Infinity"/>
+            <Label fx:id="statusLabel" text="Chưa có tài khoản? Vui lòng liên hệ quản trị viên." styleClass="form-hint" wrapText="true"/>
+        </VBox>
+    </HBox>
+</StackPane>

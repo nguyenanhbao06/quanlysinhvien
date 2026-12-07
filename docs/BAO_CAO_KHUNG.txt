@@ -1,0 +1,58 @@
+KHUNG BÁO CÁO ĐỒ ÁN MÔN HỌC
+Đề tài: Xây dựng ứng dụng Desktop quản lý sinh viên và kế hoạch học tập theo học kỳ.
+
+TRANG BÌA
+Trường/khoa: [điền]
+Môn học, giảng viên: [điền]
+Nhóm, thành viên, mã sinh viên: [điền]
+Thời gian thực hiện: [điền]
+
+MỞ ĐẦU
+Vấn đề: lưu thông tin rời rạc gây khó tra cứu các môn cần học của sinh viên theo kỳ.
+Mục tiêu: ứng dụng tập trung dữ liệu, hỗ trợ CRUD và lập kế hoạch học tập.
+Phạm vi và phương pháp: xem PHAN_TICH_THIET_KE.txt.
+
+CHƯƠNG 1. CƠ SỞ CÔNG NGHỆ
+Giới thiệu Java/JavaFX, Maven, JDBC, MySQL; giải thích vai trò thực tế trong mã nguồn.
+Tài liệu tham khảo chính thức:
+https://openjfx.io/openjfx-docs/
+https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/package-summary.html
+https://dev.mysql.com/doc/connector-j/en/
+https://maven.apache.org/guides/
+Ghi ngày truy cập khi nhóm sử dụng tài liệu; không sao chép dài từ nguồn tham khảo.
+
+CHƯƠNG 2. PHÂN TÍCH YÊU CẦU
+Dùng UC01–UC08 trong PHAN_TICH_THIET_KE.txt.
+Bổ sung sơ đồ use case và bảng mô tả tiền điều kiện, luồng chính, ngoại lệ.
+Nêu rõ kế hoạch học tập theo sinh viên, chưa bao gồm quản lý điểm/học phí.
+
+CHƯƠNG 3. THIẾT KẾ HỆ THỐNG
+Kiến trúc lớp: giao diện -> service -> DAO -> MySQL.
+Chèn ERD từ docs/so-do/erd.mmd và sơ đồ lớp/luồng.
+Mô tả bảng, khóa chính, khóa ngoại, UNIQUE, CHECK theo schema.sql.
+Thiết kế GUI theo 5 màu yêu cầu, bố cục sidebar + bảng + biểu mẫu.
+
+CHƯƠNG 4. CÀI ĐẶT
+Trình bày cấu hình .env/EnvironmentConfig, kết nối DatabaseConfig, truy vấn SchoolRepository, xử lý SchoolService,
+giao diện WorkspaceView, FXML kết nối và CSS dùng chung.
+Giải thích PreparedStatement, luồng nền Task và try-with-resources.
+Chèn ảnh THỰC TẾ của: đăng nhập, quản trị, tài khoản, môn học của tôi, sinh viên, môn, học kỳ, kế hoạch, lỗi trùng.
+Mô tả AuthService, AuthRepository và bảng tai_khoan; giải thích bản băm PBKDF2 và salt.
+Mô tả hai vai trò: quản trị viên quản lý toàn bộ, cấp tài khoản và xuất CSV;
+người dùng chỉ xem môn của sinh viên được liên kết với mình. Không có đăng ký công khai.
+Giải thích kiểm tra quyền ở SchoolAccessService và điều kiện truy vấn ở SchoolRepository.
+
+CHƯƠNG 5. KIỂM THỬ
+Mô tả JUnit cho nghiệp vụ và DAO trên H2 chế độ MySQL.
+Điền kết quả chạy mvn test; phân biệt rõ H2 với MySQL thực tế.
+Thực hiện kịch bản docs/KIEM_THU_VA_DEMO.txt trên máy nhóm.
+Điền kết quả thực tế, ảnh minh chứng và các lỗi phát hiện; không tự ghi Đạt trước khi chạy.
+
+KẾT LUẬN
+Đối chiếu 5 mảng: GUI, CSDL, JDBC/truy vấn, xử lý chức năng, báo cáo.
+Trình bày giới hạn còn lại và hướng phát triển theo PHAN_TICH_THIET_KE.txt.
+
+PHỤ LỤC
+Hướng dẫn chạy: HUONG_DAN.txt.
+SQL tạo bảng, dữ liệu mẫu: database/.
+Phân công: docs/phan-cong-cong-viec.xlsx. Điền tên và tiến độ thực tế của nhóm.

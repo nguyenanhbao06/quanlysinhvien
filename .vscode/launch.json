@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Chạy ứng dụng quản lý sinh viên",
+            "request": "launch",
+            "mainClass": "vn.edu.qlsv.Launcher",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}

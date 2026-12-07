@@ -1,0 +1,53 @@
+erDiagram
+    TAI_KHOAN {
+        bigint id PK
+        varchar ten_dang_nhap UK
+        varchar ho_ten
+        varchar mat_khau_bam
+        varchar vai_tro
+        bigint sinh_vien_id FK
+        timestamp ngay_tao
+    }
+    SINH_VIEN o|--o{ TAI_KHOAN : "liên kết"
+    LOP ||--o{ SINH_VIEN : "có"
+    SINH_VIEN ||--o{ KE_HOACH_HOC_TAP : "lập"
+    MON_HOC ||--o{ KE_HOACH_HOC_TAP : "được chọn"
+    HOC_KY ||--o{ KE_HOACH_HOC_TAP : "thuộc"
+    LOP {
+        bigint id PK
+        varchar ma_lop UK
+        varchar ten_lop
+    }
+    SINH_VIEN {
+        bigint id PK
+        varchar ma_sinh_vien UK
+        varchar ho_ten
+        date ngay_sinh
+        varchar gioi_tinh
+        varchar email
+        varchar so_dien_thoai
+        varchar dia_chi
+        bigint lop_id FK
+    }
+    MON_HOC {
+        bigint id PK
+        varchar ma_mon UK
+        varchar ten_mon
+        int so_tin_chi
+        varchar mo_ta
+    }
+    HOC_KY {
+        bigint id PK
+        varchar ten_hoc_ky
+        int nam_bat_dau
+        int nam_ket_thuc
+        date ngay_bat_dau
+        date ngay_ket_thuc
+    }
+    KE_HOACH_HOC_TAP {
+        bigint id PK
+        bigint sinh_vien_id FK
+        bigint mon_hoc_id FK
+        bigint hoc_ky_id FK
+        varchar ghi_chu
+    }
